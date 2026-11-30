@@ -33,12 +33,10 @@ fi
 # ---------------------------------------------------------------------------
 
 COMFY_ORG="https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main"
-KROMOSS="https://huggingface.co/lodestones/Kromoss/resolve/main"
 
 # "target_dir|url"
 HF_FILES=(
     "diffusion_models|${COMFY_ORG}/diffusion_models/moss_image_sft_int8_convrot.safetensors"
-    "diffusion_models|${KROMOSS}/diffusion_models/kromoss_int8_convrot.safetensors"
     "text_encoders|${COMFY_ORG}/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors"
     "vae|${COMFY_ORG}/vae/flux2-vae_small.safetensors"
 )
@@ -52,6 +50,7 @@ CIVITAI_LORAS=(
     "Z-Cast: Lyra H.|3412043"
     "Z-Cast: Abbigayl T.|3427351"
     "Z-Cast: Glara H.|3415342"
+    "Moss Image - Better Nudes|3453190"	
 )
 
 # repo urls
