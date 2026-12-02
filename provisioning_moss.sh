@@ -52,6 +52,8 @@ CIVITAI_LORAS=(
     "Z-Cast: Glara H.|3415342"
     "Moss Image - Better Nudes|3453190"	
     "Detailed Horse Penis|3436102"	
+    "Anus grip|3470241"	
+    "Anal Assistant for Moss|3452026"	
 )
 
 # repo urls
