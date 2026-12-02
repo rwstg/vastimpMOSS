@@ -39,6 +39,8 @@ HF_FILES=(
     "diffusion_models|${COMFY_ORG}/diffusion_models/moss_image_sft_int8_convrot.safetensors"
     "text_encoders|${COMFY_ORG}/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors"
     "vae|${COMFY_ORG}/vae/flux2-vae_small.safetensors"
+	# Live-preview decoder, used via the KJNodes "Model Preview Override" node
+    "vae_approx|https://huggingface.co/AcademiaSD/TAE_Flux2_AcademiaSD/resolve/main/TAE_Flux2_AcademiaSD.safetensors"
 )
 
 # "name|civitai version ID"
@@ -58,6 +60,7 @@ CIVITAI_LORAS=(
 
 # repo urls
 CUSTOM_NODES=(
+	"https://github.com/kijai/ComfyUI-KJNodes"
     "https://github.com/rgthree/rgthree-comfy"
 )
 
