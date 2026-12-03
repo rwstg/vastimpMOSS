@@ -46,18 +46,18 @@ HF_FILES=(
 # "name|civitai version ID"
 CIVITAI_LORAS=(
     "[Moss] Amateur Slider|3454778"
-    "[Moss] Breast Slider|3463103"
     "[Moss] Mystic XXX|3422843"
-    "[Moss] Realism Enhancer|3433342"
     "Z-Cast: Glara H.|3415342"
-    "Moss Image - Better Nudes|3453190"	
-    "Detailed Horse Penis|3436102"	
     "Anus grip|3470241"	
     "Anal Assistant for Moss|3452026"	
     "EK's AIO Pose +NSFW|3429378"	
     "Cum! - (Facials, bodyshots, creampies)|3419412"	
     "Cumswap for Moss|3452004"	
-    "PornMaster Moss Cum Slider|3429108"	
+    "PornMaster Moss Cum Slider|3429108"
+    "Detailed Horse Penis|3436102"	
+    #"Moss Image - Better Nudes|3453190"	- seemed to have bad results
+	#"[Moss] Realism Enhancer|3433342"		- seemed to have bad results
+    #"[Moss] Breast Slider|3463103"		- not needed in MOSS yet
 )
 
 # repo urls
