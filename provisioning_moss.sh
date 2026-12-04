@@ -70,7 +70,7 @@ CIVITAI_LORAS=(
 # The version can hold several files (e.g. int8 + bf16); the regex is matched
 # against the file names (case-insensitive) and the first match is downloaded.
 CIVITAI_MODELS=(
-    "Dirty-MOSS v2 (int8)|3473330|diffusion_models|int8"
+    #"Dirty-MOSS v2 (int8)|3473330|diffusion_models|int8"
 )
 
 # repo urls
