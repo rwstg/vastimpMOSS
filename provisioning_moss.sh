@@ -33,13 +33,15 @@ fi
 # ---------------------------------------------------------------------------
 
 COMFY_ORG="https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main"
+KROMOSS="https://huggingface.co/lodestones/Kromoss/resolve/main"
 
 # "target_dir|url"
 HF_FILES=(
     "diffusion_models|${COMFY_ORG}/diffusion_models/moss_image_sft_int8_convrot.safetensors"
+    # "diffusion_models|${KROMOSS}/diffusion_models/kromoss_int8_convrot.safetensors"
     "text_encoders|${COMFY_ORG}/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors"
     "vae|${COMFY_ORG}/vae/flux2-vae_small.safetensors"
-	# Live-preview decoder, used via the KJNodes "Model Preview Override" node
+    # Live-preview decoder, used via the KJNodes "Model Preview Override" node
     "vae_approx|https://huggingface.co/AcademiaSD/TAE_Flux2_AcademiaSD/resolve/main/TAE_Flux2_AcademiaSD.safetensors"
 )
 
@@ -55,17 +57,25 @@ CIVITAI_LORAS=(
     "Cumswap for Moss|3452004"	
     "PornMaster Moss Cum Slider|3429108"
     "Detailed Horse Penis|3436102"	
-    "UltraReal - Moss, Krea2, Klein9b|3478360"	
     "Long legs slider|3468156"	
     "Penis size slider|3487329"	
+    #"UltraReal - Moss, Krea2, Klein9b|3478360"		- no nsfw support
     #"Moss Image - Better Nudes|3453190"	- seemed to have bad results
 	#"[Moss] Realism Enhancer|3433342"		- seemed to have bad results
     #"[Moss] Breast Slider|3463103"		- not needed in MOSS yet
 )
 
+# Civitai model FILES that belong in a different folder than LoRAs.
+# "name|version ID|target dir below models/|regex that picks the file"
+# The version can hold several files (e.g. int8 + bf16); the regex is matched
+# against the file names (case-insensitive) and the first match is downloaded.
+CIVITAI_MODELS=(
+    "Dirty-MOSS v2 (int8)|3473330|diffusion_models|int8"
+)
+
 # repo urls
 CUSTOM_NODES=(
-	"https://github.com/kijai/ComfyUI-KJNodes"
+    "https://github.com/kijai/ComfyUI-KJNodes"
     "https://github.com/rgthree/rgthree-comfy"
 )
 
@@ -132,6 +142,71 @@ download_civitai_lora() {
     fi
 }
 
+download_civitai_model() {
+    local name="$1" version_id="$2" subdir="$3" pattern="$4"
+    local dir="$COMFY/models/$subdir"
+    local key; key="$(printf '%s' "$pattern" | tr -c 'A-Za-z0-9' '_')"
+    local marker="$STATE_DIR/civitai_${version_id}_${subdir}_${key}.done"
+    mkdir -p "$dir"
+
+    if [ -f "$marker" ]; then
+        echo "[skip] '$name' ($version_id) already downloaded"
+        return 0
+    fi
+    if [ -z "${CIVITAI_TOKEN:-}" ]; then
+        echo "[FAIL] '$name': CIVITAI_TOKEN is not set"
+        return 1
+    fi
+
+    # Ask the API which files the version contains and pick the one we want
+    local meta picked file url
+    meta="$(curl -fsSL --retry 3 --retry-delay 5 \
+        -H "Authorization: Bearer ${CIVITAI_TOKEN}" \
+        "https://${CIVITAI_HOST}/api/v1/model-versions/${version_id}")" \
+        || { echo "[FAIL] '$name': could not read version $version_id from the Civitai API"; return 1; }
+
+    picked="$(printf '%s' "$meta" | python3 -c '
+import sys, json, re
+pat = re.compile(sys.argv[1], re.I)
+files = json.load(sys.stdin).get("files", [])
+def hay(f):
+    meta = f.get("metadata") or {}
+    return f.get("name", "") + " " + " ".join(str(v) for v in meta.values())
+cands = [f for f in files if pat.search(hay(f))]
+cands.sort(key=lambda f: not f.get("name", "").lower().endswith(".safetensors"))
+if not cands:
+    print("available files: " + ", ".join(f.get("name", "?") for f in files), file=sys.stderr)
+    sys.exit(1)
+f = cands[0]
+print(f["name"] + "\t" + f["downloadUrl"])
+' "$pattern")" || { echo "[FAIL] '$name': no file matching /$pattern/ in version $version_id"; return 1; }
+
+    local tab=$'\t'
+    file="${picked%%"$tab"*}"
+    url="${picked#*"$tab"}"
+    file="$(basename "$file")"
+    # use the configured host, and add the token
+    url="https://${CIVITAI_HOST}/${url#*://*/}"
+    case "$url" in *\?*) url="${url}&token=${CIVITAI_TOKEN}" ;; *) url="${url}?token=${CIVITAI_TOKEN}" ;; esac
+
+    if [ -s "$dir/$file" ]; then
+        touch "$marker"
+        echo "[skip] $subdir/$file already exists"
+        return 0
+    fi
+
+    echo "[civitai] downloading '$name' -> $subdir/$file"
+    if curl -fL --retry 3 --retry-delay 5 -o "$dir/$file.part" "$url"; then
+        mv "$dir/$file.part" "$dir/$file"
+        touch "$marker"
+        echo "[ok]   $subdir/$file"
+    else
+        rm -f "$dir/$file.part"
+        echo "[FAIL] '$name' ($subdir/$file)"
+        return 1
+    fi
+}
+
 install_node() {
     local repo="$1"
     local name; name="$(basename "$repo" .git)"
@@ -171,6 +246,12 @@ for entry in "${HF_FILES[@]}"; do
 done
 for entry in "${CIVITAI_LORAS[@]}"; do
     download_civitai_lora "${entry%%|*}" "${entry#*|}" &
+    pids+=($!)
+done
+
+for entry in "${CIVITAI_MODELS[@]}"; do
+    IFS='|' read -r mname mversion msubdir mpattern <<< "$entry"
+    download_civitai_model "$mname" "$mversion" "$msubdir" "$mpattern" &
     pids+=($!)
 done
 
