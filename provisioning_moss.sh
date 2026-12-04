@@ -55,6 +55,9 @@ CIVITAI_LORAS=(
     "Cumswap for Moss|3452004"	
     "PornMaster Moss Cum Slider|3429108"
     "Detailed Horse Penis|3436102"	
+    "UltraReal - Moss, Krea2, Klein9b|3478360"	
+    "Long legs slider|3468156"	
+    "Penis size slider|3487329"	
     #"Moss Image - Better Nudes|3453190"	- seemed to have bad results
 	#"[Moss] Realism Enhancer|3433342"		- seemed to have bad results
     #"[Moss] Breast Slider|3463103"		- not needed in MOSS yet
