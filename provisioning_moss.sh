@@ -53,12 +53,12 @@ CIVITAI_LORAS=(
     "Anus grip|3470241"	
     "Anal Assistant for Moss|3452026"	
     "EK's AIO Pose +NSFW|3429378"	
-    "Cum! - (Facials, bodyshots, creampies)|3419412"	
     "Cumswap for Moss|3452004"	
     "PornMaster Moss Cum Slider|3429108"
     "Detailed Horse Penis|3436102"	
     "Long legs slider|3468156"	
     "Penis size slider|3487329"	
+    #"Cum! - (Facials, bodyshots, creampies)|3419412"	- seems not reliable, removes on clothes	
     #"UltraReal - Moss, Krea2, Klein9b|3478360"		- no nsfw support
     #"Moss Image - Better Nudes|3453190"	- seemed to have bad results
 	#"[Moss] Realism Enhancer|3433342"		- seemed to have bad results
