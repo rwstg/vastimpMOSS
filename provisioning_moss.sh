@@ -43,6 +43,9 @@ HF_FILES=(
     "vae|${COMFY_ORG}/vae/flux2-vae_small.safetensors"
     # Live-preview decoder, used via the KJNodes "Model Preview Override" node
     "vae_approx|https://huggingface.co/AcademiaSD/TAE_Flux2_AcademiaSD/resolve/main/TAE_Flux2_AcademiaSD.safetensors"
+
+    "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/tifroug-000075.safetensors"
+    "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/fxydi_lokr-000075.safetensors"
 )
 
 # "name|civitai version ID"
