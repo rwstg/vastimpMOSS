@@ -38,21 +38,23 @@ KROMOSS="https://huggingface.co/lodestones/Kromoss/resolve/main"
 # "target_dir|url"
 HF_FILES=(
     "diffusion_models|${COMFY_ORG}/diffusion_models/moss_image_sft_int8_convrot.safetensors"
-    # "diffusion_models|${KROMOSS}/diffusion_models/kromoss_int8_convrot.safetensors"
+    "diffusion_models|${KROMOSS}/diffusion_models/kromoss_int8_convrot_OPD-priming.safetensors"
+
     "text_encoders|${COMFY_ORG}/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors"
     "vae|${COMFY_ORG}/vae/flux2-vae_small.safetensors"
     # Live-preview decoder, used via the KJNodes "Model Preview Override" node
     "vae_approx|https://huggingface.co/AcademiaSD/TAE_Flux2_AcademiaSD/resolve/main/TAE_Flux2_AcademiaSD.safetensors"
 
-    "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/tifroug-000075.safetensors"
-    "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/fxydi_lokr-000075.safetensors"
+    "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/Tifrog-000070.safetensors"
+    "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/Lilhar-000070.safetensors"
+    "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/Loyla-000070.safetensors"
 )
 
 # "name|civitai version ID"
 CIVITAI_LORAS=(
     "[Moss] Amateur Slider|3454778"
     "[Moss] Mystic XXX|3422843"
-    "Z-Cast: Glara H.|3415342"
+    "[Moss] Realism Enhancer|3433342"
     "Anus grip|3470241"	
     "Anal Assistant for Moss|3452026"	
     "EK's AIO Pose +NSFW|3429378"	
