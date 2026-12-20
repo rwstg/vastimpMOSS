@@ -33,12 +33,11 @@ fi
 # ---------------------------------------------------------------------------
 
 COMFY_ORG="https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main"
-KROMOSS="https://huggingface.co/lodestones/Kromoss/resolve/main"
 
 # "target_dir|url"
 HF_FILES=(
     "diffusion_models|${COMFY_ORG}/diffusion_models/moss_image_sft_int8_convrot.safetensors"
-    "diffusion_models|${KROMOSS}/diffusion_models/kromoss_int8_convrot_OPD-priming.safetensors"
+    "diffusion_models|${COMFY_ORG}/diffusion_models/moss_image_base_int8_convrot.safetensors"
 
     "text_encoders|${COMFY_ORG}/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors"
     "vae|${COMFY_ORG}/vae/flux2-vae_small.safetensors"
@@ -54,7 +53,6 @@ HF_FILES=(
 CIVITAI_LORAS=(
     "[Moss] Amateur Slider|3454778"
     "[Moss] Mystic XXX|3422843"
-    "[Moss] Realism Enhancer|3433342"
     "Anus grip|3470241"	
     "Anal Assistant for Moss|3452026"	
     "EK's AIO Pose +NSFW|3429378"	
