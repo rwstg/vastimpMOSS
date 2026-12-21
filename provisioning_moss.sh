@@ -231,6 +231,26 @@ install_node() {
     echo "[ok]   node $name"
 }
 
+epe_fix_origin_check() {
+    local f
+    f=$(find /workspace/ComfyUI/custom_nodes -maxdepth 2 -ipath '*AI-prompt-editor*' -name api.py | head -n1)
+    [ -z "$f" ] && { echo "[warn] EPE api.py not found"; return; }
+    python3 - "$f" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p, encoding="utf-8").read()
+old = '    sfs = (headers.get("Sec-Fetch-Site") or "").lower()\n    if sfs == "cross-site":\n        return False\n'
+new = old + '    if sfs == "same-origin":\n        return True\n'
+if 'if sfs == "same-origin"' in s:
+    print("[ok] EPE patch already applied")
+elif s.count(old) == 1:
+    open(p, "w", encoding="utf-8").write(s.replace(old, new))
+    print("[ok] EPE origin check patched")
+else:
+    print("[warn] EPE origin check not found, patch skipped")
+PY
+}
+
 # ---------------------------------------------------------------------------
 # Run
 # ---------------------------------------------------------------------------
@@ -244,6 +264,10 @@ fi
 for repo in "${CUSTOM_NODES[@]}"; do
     install_node "$repo"
 done
+
+# For Enhanced Prompt Editor and Multi-Lora support
+epe_fix_origin_check
+/venv/main/bin/pip install ultralytics
 
 pids=()
 for entry in "${HF_FILES[@]}"; do
@@ -268,7 +292,8 @@ done
 
 ### --- Ollama for the Enhanced Prompt Editor ---------------------------------
 OLLAMA_MODEL="huihui_ai/qwen3.5-abliterated:9b"
-export OLLAMA_MODELS="/workspace/ollama/models"   # persistent volume, spares the container disk
+OLLAMA_LOG="/workspace/ollama.log"
+export OLLAMA_MODELS="/workspace/ollama/models"   # persistent volume
 export OLLAMA_HOST="127.0.0.1:11434"
 export OLLAMA_KEEP_ALIVE="10m"                    # free VRAM 10 min after last use
 export OLLAMA_CONTEXT_LENGTH=8192
@@ -276,29 +301,38 @@ export OLLAMA_CONTEXT_LENGTH=8192
 provisioning_ollama() {
     mkdir -p "$OLLAMA_MODELS"
 
+    # point the default model folder at the persistent one, so any Ollama server
+    # (including one that EPE starts on its own) sees the same models
+    mkdir -p "$HOME/.ollama"
+    if [ ! -e "$HOME/.ollama/models" ]; then
+        ln -s "$OLLAMA_MODELS" "$HOME/.ollama/models"
+    fi
+
     # 1) install (installer needs zstd; no systemd in vast containers, so it only drops the binary)
     if ! command -v ollama >/dev/null 2>&1; then
         apt-get update -qq && apt-get install -y -qq zstd curl
         curl -fsSL https://ollama.com/install.sh | sh
     fi
 
-    # 2) start the server detached, unless it is already running
+    # 2) start the server detached, unless it is already running (>> so the log isn't overwritten)
     if ! curl -fs "http://${OLLAMA_HOST}/api/version" >/dev/null 2>&1; then
-        setsid nohup ollama serve > /workspace/ollama.log 2>&1 &
+        setsid nohup ollama serve >> "$OLLAMA_LOG" 2>&1 &
         for _ in $(seq 1 30); do
             curl -fs "http://${OLLAMA_HOST}/api/version" >/dev/null 2>&1 && break
             sleep 1
         done
     fi
 
-    # 3) pull the model, then load it into VRAM; backgrounded so ComfyUI isn't held up
+    # 3) pull the model, then load it into VRAM; backgrounded so provisioning isn't held up
     (
         ollama pull "$OLLAMA_MODEL" && \
         curl -s "http://${OLLAMA_HOST}/api/generate" \
              -d "{\"model\":\"${OLLAMA_MODEL}\",\"keep_alive\":\"10m\"}" >/dev/null
-    ) >> /workspace/ollama.log 2>&1 &
+    ) >> "$OLLAMA_LOG" 2>&1 &
 }
 provisioning_ollama
+
+supervisorctl restart comfyui || true
 
 echo "=== Provisioning (MOSS) finished: $(date) - failed downloads: $failed ==="
 exit 0
