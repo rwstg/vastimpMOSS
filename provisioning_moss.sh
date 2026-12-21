@@ -37,12 +37,13 @@ COMFY_ORG="https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main"
 # "target_dir|url"
 HF_FILES=(
     "diffusion_models|${COMFY_ORG}/diffusion_models/moss_image_sft_int8_convrot.safetensors"
-    "diffusion_models|${COMFY_ORG}/diffusion_models/moss_image_base_int8_convrot.safetensors"
 
     "text_encoders|${COMFY_ORG}/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors"
     "vae|${COMFY_ORG}/vae/flux2-vae_small.safetensors"
     # Live-preview decoder, used via the KJNodes "Model Preview Override" node
     "vae_approx|https://huggingface.co/AcademiaSD/TAE_Flux2_AcademiaSD/resolve/main/TAE_Flux2_AcademiaSD.safetensors"
+
+    "models/ultralytics/segm|https://huggingface.co/ashllay/YOLO_Models/resolve/main/segm/person_yolov8m-seg.pt"
 
     "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/Tifrog-000070.safetensors"
     "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/Lilhar-000070.safetensors"
@@ -80,6 +81,8 @@ CIVITAI_MODELS=(
 CUSTOM_NODES=(
     "https://github.com/kijai/ComfyUI-KJNodes"
     "https://github.com/rgthree/rgthree-comfy"
+    "https://github.com/pixelpainter/comfyui-AI-prompt-editor"
+    "https://github.com/Asaghon/ComfyUI-Stagehand"
 )
 
 # ---------------------------------------------------------------------------
@@ -262,6 +265,40 @@ failed=0
 for pid in "${pids[@]}"; do
     wait "$pid" || failed=$((failed + 1))
 done
+
+### --- Ollama for the Enhanced Prompt Editor ---------------------------------
+OLLAMA_MODEL="huihui_ai/qwen3.5-abliterated:9b"
+export OLLAMA_MODELS="/workspace/ollama/models"   # persistent volume, spares the container disk
+export OLLAMA_HOST="127.0.0.1:11434"
+export OLLAMA_KEEP_ALIVE="10m"                    # free VRAM 10 min after last use
+export OLLAMA_CONTEXT_LENGTH=8192
+
+provisioning_ollama() {
+    mkdir -p "$OLLAMA_MODELS"
+
+    # 1) install (installer needs zstd; no systemd in vast containers, so it only drops the binary)
+    if ! command -v ollama >/dev/null 2>&1; then
+        apt-get update -qq && apt-get install -y -qq zstd curl
+        curl -fsSL https://ollama.com/install.sh | sh
+    fi
+
+    # 2) start the server detached, unless it is already running
+    if ! curl -fs "http://${OLLAMA_HOST}/api/version" >/dev/null 2>&1; then
+        setsid nohup ollama serve > /workspace/ollama.log 2>&1 &
+        for _ in $(seq 1 30); do
+            curl -fs "http://${OLLAMA_HOST}/api/version" >/dev/null 2>&1 && break
+            sleep 1
+        done
+    fi
+
+    # 3) pull the model, then load it into VRAM; backgrounded so ComfyUI isn't held up
+    (
+        ollama pull "$OLLAMA_MODEL" && \
+        curl -s "http://${OLLAMA_HOST}/api/generate" \
+             -d "{\"model\":\"${OLLAMA_MODEL}\",\"keep_alive\":\"10m\"}" >/dev/null
+    ) >> /workspace/ollama.log 2>&1 &
+}
+provisioning_ollama
 
 echo "=== Provisioning (MOSS) finished: $(date) - failed downloads: $failed ==="
 exit 0
