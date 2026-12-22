@@ -231,24 +231,105 @@ install_node() {
     echo "[ok]   node $name"
 }
 
+### --- EPE: origin-check patch + diagnostics --------------------------------
+COMFY_DIR="${COMFY_DIR:-/workspace/ComfyUI}"
+DIAG_LOG="${DIAG_LOG:-/workspace/provisioning_diag.log}"
+# LAST RESORT ONLY: 1 = switch EPE's cross-site request check off completely.
+EPE_DISABLE_ORIGIN_CHECK="${EPE_DISABLE_ORIGIN_CHECK:-0}"
+
+diag() { echo "[$(date -u +%H:%M:%S)] $*" >> "$DIAG_LOG"; }
+
 epe_fix_origin_check() {
     local f
-    f=$(find /workspace/ComfyUI/custom_nodes -maxdepth 2 -ipath '*AI-prompt-editor*' -name api.py | head -n1)
-    [ -z "$f" ] && { echo "[warn] EPE api.py not found"; return; }
-    python3 - "$f" <<'PY'
-import sys
-p = sys.argv[1]
+    f=$(find "$COMFY_DIR/custom_nodes" -maxdepth 2 -ipath '*AI-prompt-editor*' -name api.py | head -n1)
+    if [ -z "$f" ]; then diag "EPE patch: api.py NOT FOUND (clone missing or runs before clone)"; return; fi
+    [ -f "$f.orig" ] || cp "$f" "$f.orig"
+    python3 - "$f" "$EPE_DISABLE_ORIGIN_CHECK" >> "$DIAG_LOG" 2>&1 <<'PY'
+import sys, py_compile, shutil
+p, disable = sys.argv[1], sys.argv[2] == "1"
 s = open(p, encoding="utf-8").read()
-old = '    sfs = (headers.get("Sec-Fetch-Site") or "").lower()\n    if sfs == "cross-site":\n        return False\n'
-new = old + '    if sfs == "same-origin":\n        return True\n'
+msgs = []
+
+# 1) trust requests the BROWSER marks same-origin (tunnels/proxies rewrite the Host header)
+a_old = '    sfs = (headers.get("Sec-Fetch-Site") or "").lower()\n    if sfs == "cross-site":\n        return False\n'
 if 'if sfs == "same-origin"' in s:
-    print("[ok] EPE patch already applied")
-elif s.count(old) == 1:
-    open(p, "w", encoding="utf-8").write(s.replace(old, new))
-    print("[ok] EPE origin check patched")
+    msgs.append("same-origin patch: already applied")
+elif s.count(a_old) == 1:
+    s = s.replace(a_old, a_old + '    if sfs == "same-origin":\n        return True\n')
+    msgs.append("same-origin patch: applied")
 else:
-    print("[warn] EPE origin check not found, patch skipped")
+    msgs.append("same-origin patch: PATTERN NOT FOUND (EPE code changed?)")
+
+# 2) log the headers of every refused request, to see what the proxy really sends
+b_old = '        if not _epe_same_origin(request):\n            logger.warning(\n'
+if 'EPE debug: headers' in s:
+    msgs.append("debug logging: already applied")
+elif s.count(b_old) == 1:
+    dbg = ('            logger.warning("EPE debug: headers=%r", {k: request.headers.get(k) for k in '
+           '("Host", "Origin", "Referer", "Sec-Fetch-Site", "Sec-Fetch-Mode", "X-Forwarded-Host", "X-Forwarded-Proto", "Forwarded")})\n')
+    s = s.replace(b_old, '        if not _epe_same_origin(request):\n' + dbg + '            logger.warning(\n')
+    msgs.append("debug logging: applied")
+else:
+    msgs.append("debug logging: PATTERN NOT FOUND")
+
+# 3) optional last resort: disable the check entirely
+c_old = 'def _epe_same_origin(request) -> bool:\n'
+if disable:
+    if 'EPE_DISABLE_ORIGIN_CHECK' in s:
+        msgs.append("origin check disabled: already applied")
+    elif s.count(c_old) == 1:
+        s = s.replace(c_old, c_old + '    return True  # EPE_DISABLE_ORIGIN_CHECK (provisioning)\n')
+        msgs.append("origin check DISABLED (last-resort mode)")
+    else:
+        msgs.append("origin check disable: PATTERN NOT FOUND")
+
+open(p, "w", encoding="utf-8").write(s)
+try:
+    py_compile.compile(p, doraise=True)
+    msgs.append("syntax check: OK")
+except Exception as e:
+    shutil.copy(p + ".orig", p)
+    msgs.append("syntax check FAILED -> restored original: %s" % e)
+print("[EPE patch] " + " | ".join(msgs))
 PY
+}
+
+epe_diag() {   # run in the background at the very end of provisioning
+    local url port clog i
+    diag "=== diagnostics start ==="
+    diag "ComfyUI: $(git -C "$COMFY_DIR" describe --tags --always 2>&1)"
+    diag "EPE api.py modified: $(stat -c %y "$(find "$COMFY_DIR/custom_nodes" -maxdepth 2 -ipath '*AI-prompt-editor*' -name api.py | head -n1)" 2>&1)"
+    diag "supervisor: $(supervisorctl status 2>&1 | tr '\n' ';')"
+
+    # wait (max ~20 min) until the model is really pulled
+    for i in $(seq 1 240); do ollama list 2>/dev/null | grep -q "${OLLAMA_MODEL:-qwen3.5}" && break; sleep 5; done
+    diag "ollama processes: $(pgrep -a ollama | tr '\n' ';')"
+    diag "port 11434: $(ss -ltn 2>/dev/null | grep 11434 | tr -s ' ')"
+    diag "ollama list: $(ollama list 2>&1 | tr '\n' ';')"
+    diag "api/tags: $(curl -s --max-time 10 http://localhost:11434/api/tags | head -c 600)"
+    diag "model dir: $(ls -la "$HOME/.ollama/" 2>&1 | tr '\n' ';')"
+
+    # wait (max ~5 min) for ComfyUI to answer
+    for i in $(seq 1 60); do
+        for port in 18188 8188; do
+            curl -fs --max-time 3 "http://127.0.0.1:$port/system_stats" >/dev/null 2>&1 && break 2
+        done
+        port=""; sleep 5
+    done
+    diag "ComfyUI answers on port: ${port:-NONE FOUND}"
+    diag "ComfyUI process: $(ps -o lstart=,args= -p "$(pgrep -f main.py | head -n1)" 2>&1 | cut -c1-200)"
+    if [ -n "$port" ]; then
+        diag "EPE check (no browser): $(curl -s --max-time 30 -X POST "http://127.0.0.1:$port/api/epe/ollama/check" \
+              -H 'Content-Type: application/json' -d '{"ollamaUrl":"http://localhost:11434"}' | head -c 700)"
+    fi
+    for clog in /var/log/portal/comfyui.log "$COMFY_DIR/comfyui.log"; do
+        [ -f "$clog" ] || continue
+        diag "log file: $clog"
+        diag "IMPORT FAILED lines: $(grep -c 'IMPORT FAILED' "$clog")  -> $(grep 'IMPORT FAILED' "$clog" | tr '\n' ';' | head -c 400)"
+        diag "EPE lines: $(grep -E 'EPE: (refused|ollama check)|EPE debug' "$clog" | tail -n 5 | tr '\n' ';' | head -c 900)"
+        break
+    done
+    diag "=== diagnostics end (open the page in the browser, then run: grep 'EPE debug' <comfyui log>) ==="
 }
 
 # ---------------------------------------------------------------------------
@@ -266,7 +347,7 @@ for repo in "${CUSTOM_NODES[@]}"; do
 done
 
 # For Enhanced Prompt Editor and Multi-Lora support
-# epe_fix_origin_check
+epe_fix_origin_check
 /venv/main/bin/pip install ultralytics
 
 pids=()
@@ -333,6 +414,8 @@ provisioning_ollama() {
 provisioning_ollama
 
 supervisorctl restart comfyui || true
+
+( epe_diag ) >/dev/null 2>&1 &
 
 echo "=== Provisioning (MOSS) finished: $(date) - failed downloads: $failed ==="
 exit 0
