@@ -43,7 +43,7 @@ HF_FILES=(
     # Live-preview decoder, used via the KJNodes "Model Preview Override" node
     "vae_approx|https://huggingface.co/AcademiaSD/TAE_Flux2_AcademiaSD/resolve/main/TAE_Flux2_AcademiaSD.safetensors"
 
-    "models/ultralytics/segm|https://huggingface.co/ashllay/YOLO_Models/resolve/main/segm/person_yolov8m-seg.pt"
+    "ultralytics/segm|https://huggingface.co/ashllay/YOLO_Models/resolve/main/segm/person_yolov8m-seg.pt"
 
     "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/Tifrog-000070.safetensors"
     "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/Lilhar-000070.safetensors"
@@ -266,7 +266,7 @@ for repo in "${CUSTOM_NODES[@]}"; do
 done
 
 # For Enhanced Prompt Editor and Multi-Lora support
-epe_fix_origin_check
+# epe_fix_origin_check
 /venv/main/bin/pip install ultralytics
 
 pids=()
