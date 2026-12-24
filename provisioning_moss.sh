@@ -50,6 +50,9 @@ HF_FILES=(
     "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/Loyla-000070.safetensors"
 	
     "loras|https://huggingface.co/lodestones/MOSS-Image-Base-8-steps-dmd/resolve/main/lora.safetensors"
+    "loras|https://huggingface.co/lvladikov/MOSS-SFT-Distill-4step-LoRA/resolve/main/moss_sft_4step_rank_64_lora_comfyui.safetensors"
+    "loras|https://huggingface.co/anyMODE/moss-image-12step-turbo-lora/resolve/main/12_step_turbo_moss_1024_distill_v8_r64_weightsx2.safetensors"
+    "loras|https://huggingface.co/DeVilDoNia/HaDeS-MOSS-Turbo/resolve/main/HaDeS-MOSS-Turbo-Faithful-8steps-v0.1.safetensors"
 )
 
 # "name|civitai version ID"
@@ -374,7 +377,7 @@ for pid in "${pids[@]}"; do
 done
 
 ### --- Ollama for the Enhanced Prompt Editor ---------------------------------
-OLLAMA_MODEL="huihui_ai/dolphin3-abliterated:8b" # OLLAMA_MODEL="huihui_ai/qwen3.5-abliterated:9b"
+OLLAMA_MODEL="srchmnmichael/qwen3.5-9B-uncensored:latest" # OLLAMA_MODEL="huihui_ai/qwen3.5-abliterated:9b"
 OLLAMA_LOG="/workspace/ollama.log"
 export OLLAMA_MODELS="/workspace/ollama/models"   # persistent volume
 export OLLAMA_HOST="127.0.0.1:11434"
