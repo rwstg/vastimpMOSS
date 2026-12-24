@@ -49,10 +49,8 @@ HF_FILES=(
     "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/Lilhar-000070.safetensors"
     "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/Loyla-000070.safetensors"
 	
-    "loras|https://huggingface.co/lodestones/MOSS-Image-Base-8-steps-dmd/resolve/main/lora.safetensors"
+	# at 8 steps, strength 0.75, cfg 1.4
     "loras|https://huggingface.co/lvladikov/MOSS-SFT-Distill-4step-LoRA/resolve/main/moss_sft_4step_rank_64_lora_comfyui.safetensors"
-    "loras|https://huggingface.co/anyMODE/moss-image-12step-turbo-lora/resolve/main/12_step_turbo_moss_1024_distill_v8_r64_weightsx2.safetensors"
-    "loras|https://huggingface.co/DeVilDoNia/HaDeS-MOSS-Turbo/resolve/main/HaDeS-MOSS-Turbo-Faithful-8steps-v0.1.safetensors"
 )
 
 # "name|civitai version ID"
