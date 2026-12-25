@@ -48,6 +48,10 @@ HF_FILES=(
     "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/Tifrog-000070.safetensors"
     "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/Lilhar-000070.safetensors"
     "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/Loyla-000070.safetensors"
+
+    "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/DP-multi2-000045-clxrpsdt-muhgzzfr-lifrrodi.safetensors"
+    "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/DP-classic-000070-cladepetr.safetensors"
+    "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/DP-lifted-000060-lifdepetr.safetensors"
 	
 	# at 8 steps, strength 0.75, cfg 1.4
     "loras|https://huggingface.co/lvladikov/MOSS-SFT-Distill-4step-LoRA/resolve/main/moss_sft_4step_rank_64_lora_comfyui.safetensors"
