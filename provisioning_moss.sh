@@ -51,7 +51,6 @@ HF_FILES=(
 
     "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/DP-multi2-000045-clxrpsdt-muhgzzfr-lifrrodi.safetensors"
     "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/DP-classic-000070-cladepetr.safetensors"
-    "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/DP-lifted-000060-lifdepetr.safetensors"
 	
 	# at 8 steps, strength 0.75, cfg 1.4
     "loras|https://huggingface.co/lvladikov/MOSS-SFT-Distill-4step-LoRA/resolve/main/moss_sft_4step_rank_64_lora_comfyui.safetensors"
@@ -59,7 +58,7 @@ HF_FILES=(
 
 # "name|civitai version ID"
 CIVITAI_LORAS=(
-    "[Moss] Amateur Slider|3454778"
+    #"[Moss] Amateur Slider|3454778"
     "[Moss] Mystic XXX|3422843"
     "Anus grip|3470241"	
     "Anal Assistant for Moss|3452026"	
@@ -69,6 +68,8 @@ CIVITAI_LORAS=(
     "Detailed Horse Penis|3436102"	
     "Long legs slider|3468156"	
     "Penis size slider|3487329"	
+    "Dildo for Moss|3519137"	
+    "Depth Charge Moss|3529141"	
     #"Cum! - (Facials, bodyshots, creampies)|3419412"	- seems not reliable, removes on clothes	
     #"UltraReal - Moss, Krea2, Klein9b|3478360"		- no nsfw support
     #"Moss Image - Better Nudes|3453190"	- seemed to have bad results
