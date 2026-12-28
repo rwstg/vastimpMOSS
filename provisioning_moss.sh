@@ -54,11 +54,17 @@ HF_FILES=(
 	
 	# at 8 steps, strength 0.75, cfg 1.4
     "loras|https://huggingface.co/lvladikov/MOSS-SFT-Distill-4step-LoRA/resolve/main/moss_sft_4step_rank_64_lora_comfyui.safetensors"
+
+	# kromoss test
+    "diffusion_models|https://huggingface.co/lodestones/Kromoss/resolve/main/diffusion_models/kromoss_int8_convrot.safetensors"
+    "loras|https://huggingface.co/lodestones/Kromoss/resolve/main/8-steps-dmd-lora.safetensors"
+	
+	# test smaller encoder
+    "text_encoders|https://huggingface.co/PotatoForge/qwen3.5-9b-w4a8-textonly/resolve/main/qwen3.5_9b_w4a8_gptq_textonly_latin.safetensors"	
 )
 
 # "name|civitai version ID"
 CIVITAI_LORAS=(
-    #"[Moss] Amateur Slider|3454778"
     "[Moss] Mystic XXX|3422843"
     "Anus grip|3470241"	
     "Anal Assistant for Moss|3452026"	
@@ -68,7 +74,6 @@ CIVITAI_LORAS=(
     "Detailed Horse Penis|3436102"	
     "Long legs slider|3468156"	
     "Penis size slider|3487329"	
-    "Dildo for Moss|3519137"	
     "Depth Charge Moss|3529141"	
     #"Cum! - (Facials, bodyshots, creampies)|3419412"	- seems not reliable, removes on clothes	
     #"UltraReal - Moss, Krea2, Klein9b|3478360"		- no nsfw support
@@ -91,6 +96,9 @@ CUSTOM_NODES=(
     "https://github.com/rgthree/rgthree-comfy"
     "https://github.com/pixelpainter/comfyui-AI-prompt-editor"
     "https://github.com/rwstg/ComfyUI-Stagehand/"  #"https://github.com/Asaghon/ComfyUI-Stagehand"
+	
+	# H3 Writer Test
+	"https://github.com/duckyshell/ComfyUI-MiniMaxH3-Prompt-Writer"
 )
 
 # ---------------------------------------------------------------------------
@@ -419,7 +427,7 @@ provisioning_ollama() {
              -d "{\"model\":\"${OLLAMA_MODEL}\",\"keep_alive\":\"10m\"}" >/dev/null
     ) >> "$OLLAMA_LOG" 2>&1 &
 }
-#provisioning_ollama
+provisioning_ollama
 
 supervisorctl restart comfyui || true
 
