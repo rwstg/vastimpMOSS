@@ -38,7 +38,9 @@ COMFY_ORG="https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main"
 HF_FILES=(
     "diffusion_models|${COMFY_ORG}/diffusion_models/moss_image_sft_int8_convrot.safetensors"
 
-    "text_encoders|${COMFY_ORG}/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors"
+    "text_encoders|https://huggingface.co/PotatoForge/qwen3.5-9b-int8-textonly/resolve/main/qwen3.5_9b_int8_convrot_textonly_latin.safetensors"		# alternative text only see https://www.reddit.com/r/StableDiffusion/comments/1yush9d/moss_image_smaller_qwen359b_text_encoders_down_to/
+    #"text_encoders|${COMFY_ORG}/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors"
+	
     "vae|${COMFY_ORG}/vae/flux2-vae_small.safetensors"
     # Live-preview decoder, used via the KJNodes "Model Preview Override" node
     "vae_approx|https://huggingface.co/AcademiaSD/TAE_Flux2_AcademiaSD/resolve/main/TAE_Flux2_AcademiaSD.safetensors"
@@ -54,13 +56,6 @@ HF_FILES=(
 	
 	# at 8 steps, strength 0.75, cfg 1.4
     "loras|https://huggingface.co/lvladikov/MOSS-SFT-Distill-4step-LoRA/resolve/main/moss_sft_4step_rank_64_lora_comfyui.safetensors"
-
-	# kromoss test
-    "diffusion_models|https://huggingface.co/lodestones/Kromoss/resolve/main/diffusion_models/kromoss_int8_convrot.safetensors"
-    "loras|https://huggingface.co/lodestones/Kromoss/resolve/main/8-steps-dmd-lora.safetensors"
-	
-	# test smaller encoder
-    "text_encoders|https://huggingface.co/PotatoForge/qwen3.5-9b-w4a8-textonly/resolve/main/qwen3.5_9b_w4a8_gptq_textonly_latin.safetensors"	
 )
 
 # "name|civitai version ID"
@@ -98,7 +93,7 @@ CUSTOM_NODES=(
     "https://github.com/rwstg/ComfyUI-Stagehand/"  #"https://github.com/Asaghon/ComfyUI-Stagehand"
 	
 	# H3 Writer Test
-	"https://github.com/duckyshell/ComfyUI-MiniMaxH3-Prompt-Writer"
+	#"https://github.com/duckyshell/ComfyUI-MiniMaxH3-Prompt-Writer"
 )
 
 # ---------------------------------------------------------------------------
@@ -427,7 +422,7 @@ provisioning_ollama() {
              -d "{\"model\":\"${OLLAMA_MODEL}\",\"keep_alive\":\"10m\"}" >/dev/null
     ) >> "$OLLAMA_LOG" 2>&1 &
 }
-provisioning_ollama
+#provisioning_ollama
 
 supervisorctl restart comfyui || true
 
