@@ -39,7 +39,7 @@ HF_FILES=(
     "diffusion_models|${COMFY_ORG}/diffusion_models/moss_image_sft_int8_convrot.safetensors"
 
     "text_encoders|https://huggingface.co/PotatoForge/qwen3.5-9b-int8-textonly/resolve/main/qwen3.5_9b_int8_convrot_textonly_latin.safetensors"		# alternative text only see https://www.reddit.com/r/StableDiffusion/comments/1yush9d/moss_image_smaller_qwen359b_text_encoders_down_to/
-    #"text_encoders|${COMFY_ORG}/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors"
+    "text_encoders|${COMFY_ORG}/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors"
 	
     "vae|${COMFY_ORG}/vae/flux2-vae_small.safetensors"
     # Live-preview decoder, used via the KJNodes "Model Preview Override" node
@@ -91,9 +91,6 @@ CUSTOM_NODES=(
     "https://github.com/rgthree/rgthree-comfy"
     "https://github.com/pixelpainter/comfyui-AI-prompt-editor"
     "https://github.com/rwstg/ComfyUI-Stagehand/"  #"https://github.com/Asaghon/ComfyUI-Stagehand"
-	
-	# H3 Writer Test
-	#"https://github.com/duckyshell/ComfyUI-MiniMaxH3-Prompt-Writer"
 )
 
 # ---------------------------------------------------------------------------
