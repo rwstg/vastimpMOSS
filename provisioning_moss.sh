@@ -38,7 +38,7 @@ COMFY_ORG="https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main"
 HF_FILES=(
     "diffusion_models|${COMFY_ORG}/diffusion_models/moss_image_sft_int8_convrot.safetensors"
 
-    "text_encoders|https://huggingface.co/PotatoForge/qwen3.5-9b-int8-textonly/resolve/main/qwen3.5_9b_int8_convrot_textonly_latin.safetensors"		# alternative text only see https://www.reddit.com/r/StableDiffusion/comments/1yush9d/moss_image_smaller_qwen359b_text_encoders_down_to/
+    #"text_encoders|https://huggingface.co/PotatoForge/qwen3.5-9b-int8-textonly/resolve/main/qwen3.5_9b_int8_convrot_textonly_latin.safetensors"		# alternative text only see https://www.reddit.com/r/StableDiffusion/comments/1yush9d/moss_image_smaller_qwen359b_text_encoders_down_to/
     "text_encoders|${COMFY_ORG}/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors"
 	
     "vae|${COMFY_ORG}/vae/flux2-vae_small.safetensors"
@@ -419,7 +419,7 @@ provisioning_ollama() {
              -d "{\"model\":\"${OLLAMA_MODEL}\",\"keep_alive\":\"10m\"}" >/dev/null
     ) >> "$OLLAMA_LOG" 2>&1 &
 }
-#provisioning_ollama
+provisioning_ollama
 
 supervisorctl restart comfyui || true
 
