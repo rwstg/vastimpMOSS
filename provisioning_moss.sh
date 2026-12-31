@@ -46,6 +46,7 @@ HF_FILES=(
     "vae_approx|https://huggingface.co/AcademiaSD/TAE_Flux2_AcademiaSD/resolve/main/TAE_Flux2_AcademiaSD.safetensors"
 
     "ultralytics/segm|https://huggingface.co/ashllay/YOLO_Models/resolve/main/segm/person_yolov8m-seg.pt"
+    "checkpoints|https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors"
 
     "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/Tifrog-000070.safetensors"
     "loras|https://huggingface.co/rawasch/MossCharLoras/resolve/main/Lilhar-000070.safetensors"
