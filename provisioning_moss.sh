@@ -89,7 +89,7 @@ CIVITAI_MODELS=(
 CUSTOM_NODES=(
     "https://github.com/kijai/ComfyUI-KJNodes"
     "https://github.com/rgthree/rgthree-comfy"
-    "https://github.com/pixelpainter/comfyui-AI-prompt-editor"
+    "https://github.com/rwstg/ComfyUI-AI-Prompt-Editor"
     "https://github.com/rwstg/ComfyUI-Stagehand/"  #"https://github.com/Asaghon/ComfyUI-Stagehand"
 )
 
