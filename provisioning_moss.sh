@@ -318,7 +318,7 @@ provisioning_ollama() {
              -d "{\"model\":\"${OLLAMA_MODEL}\",\"keep_alive\":\"10m\"}" >/dev/null
     ) >> "$OLLAMA_LOG" 2>&1 &
 }
-provisioning_ollama
+#provisioning_ollama
 
 supervisorctl restart comfyui || true
 
